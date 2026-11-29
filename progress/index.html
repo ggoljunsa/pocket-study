@@ -47,7 +47,7 @@
   <div id="app"></div>
 </main>
 <script>
-var COL = { os: '#3b6fd8', algo: '#d6465f', cn: '#2e9e4f', psy: '#e09a40' };
+var COL = { os: '#3b6fd8', algo: '#d6465f', cn: '#2e9e4f', psy: '#e09a40', phys: '#8a5cd0' };
 function pct(a, b) { return b ? Math.round(a / b * 1000) / 10 : 0; }
 function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 function bar(p, c, thin) { return '<div class="bar' + (thin ? ' thin' : '') + '"><i style="width:' + Math.min(100, p) + '%;background:' + c + '"></i>' + (thin ? '' : '<span class="half"></span>') + '</div>'; }
