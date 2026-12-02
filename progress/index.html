@@ -3,25 +3,50 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>기말 1바퀴 진행률</title>
+<title>기말 공부 현황</title>
 <style>
-  :root { --bg:#f6f7fb; --card:#fff; --ink:#1f2430; --mut:#7a8194; --line:#e5e8f0; --acc:#3b6fd8; }
-  @media (prefers-color-scheme: dark) { :root { --bg:#14161c; --card:#1d2029; --ink:#e8eaf0; --mut:#9097a8; --line:#2c303b; } }
+  :root { --bg:#f6f7fb; --card:#fff; --ink:#1f2430; --mut:#6b7285; --line:#e5e8f0; --grid:#eef0f5;
+    --os:#3b6fd8; --algo:#d6465f; --cn:#2e9e4f; --psy:#e09a40; --phys:#8a5cd0; --seq:#3b6fd8; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#14161c; --card:#1d2029; --ink:#e8eaf0; --mut:#9097a8; --line:#2c303b; --grid:#262a34; --psy:#d08a30; } }
   * { box-sizing:border-box; }
   body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.5 -apple-system, "Segoe UI", "Malgun Gothic", sans-serif; }
-  main { max-width:760px; margin:0 auto; padding:20px 16px 48px; }
+  main { max-width:820px; margin:0 auto; padding:20px 16px 48px; }
   h1 { font-size:22px; margin:4px 0 2px; }
+  h2 { font-size:15px; margin:0 0 8px; }
   .sub { color:var(--mut); font-size:13px; }
   .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px; margin-top:14px; }
   .big { display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; }
-  .big b { font-size:40px; letter-spacing:-1px; }
+  .big b { font-size:40px; letter-spacing:-1px; font-variant-numeric:tabular-nums; }
   .bar { height:12px; background:var(--line); border-radius:6px; overflow:hidden; position:relative; }
   .bar i { display:block; height:100%; border-radius:6px; transition:width .6s; }
   .bar.thin { height:7px; }
   .half { position:absolute; left:50%; top:-3px; bottom:-3px; border-left:2px dashed var(--mut); opacity:.6; }
+  .tiles { display:grid; grid-template-columns:repeat(auto-fit, minmax(118px, 1fr)); gap:8px; margin-top:12px; }
+  .tile { border:1px solid var(--line); border-radius:10px; padding:8px 10px; }
+  .tile .k { font-size:12px; color:var(--mut); }
+  .tile .v { font-size:22px; font-weight:700; font-variant-numeric:tabular-nums; letter-spacing:-.5px; }
+  .tile .v small { font-size:12px; font-weight:400; color:var(--mut); margin-left:2px; }
+  .chips { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
+  .chip { display:inline-flex; align-items:center; gap:6px; border:1px solid var(--line); border-radius:999px; padding:3px 10px; font-size:13px; }
+  .dot { width:9px; height:9px; border-radius:50%; background:var(--c); display:inline-block; flex:none; }
+  .seg { display:inline-flex; border:1px solid var(--line); border-radius:9px; overflow:hidden; margin:0 6px 6px 0; }
+  .seg button { border:0; background:transparent; color:var(--mut); font:inherit; font-size:13px; padding:5px 10px; cursor:pointer; min-height:32px; }
+  .seg button.on { background:var(--ink); color:var(--card); }
+  .ctrl { display:flex; flex-wrap:wrap; align-items:center; }
+  .chart { position:relative; margin-top:6px; }
+  .chart svg { width:100%; height:auto; display:block; overflow:visible; }
+  .chart text { fill:var(--mut); font-size:11px; }
+  .tip { min-height:20px; font-size:13px; margin-top:6px; color:var(--ink); }
+  .legend { display:flex; gap:12px; flex-wrap:wrap; font-size:12px; color:var(--mut); margin-top:8px; }
+  .legend span { display:inline-flex; align-items:center; gap:5px; }
+  .hours { display:grid; grid-template-columns:repeat(24, 1fr); gap:2px; margin-top:8px; }
+  .hours div { height:30px; border-radius:4px; background:var(--seq); }
+  .hlab { display:grid; grid-template-columns:repeat(24, 1fr); font-size:10px; color:var(--mut); margin-top:3px; }
   .row { display:flex; justify-content:space-between; gap:10px; font-size:14px; margin:12px 0 5px; }
   .row .t { font-weight:700; }
   .row .n { color:var(--mut); white-space:nowrap; font-variant-numeric:tabular-nums; }
+  .stack { display:flex; height:14px; border-radius:7px; overflow:hidden; gap:2px; background:var(--card); }
+  .stack i { display:block; height:100%; }
   details { margin-top:6px; }
   summary { cursor:pointer; color:var(--mut); font-size:13px; }
   .unit { margin:10px 0 0 4px; }
@@ -29,25 +54,28 @@
   .les { margin-left:12px; }
   .les .row { font-size:12.5px; margin:6px 0 3px; }
   .les .row .t { font-weight:500; }
-  .days { display:flex; align-items:flex-end; gap:8px; height:110px; margin-top:8px; }
-  .day { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; height:100%; font-size:11px; color:var(--mut); }
-  .day .stack { width:100%; max-width:46px; display:flex; flex-direction:column-reverse; border-radius:5px; overflow:hidden; }
-  .day .v { font-weight:700; color:var(--ink); margin-bottom:2px; }
-  .legend { display:flex; gap:12px; flex-wrap:wrap; font-size:12px; color:var(--mut); margin-top:8px; }
-  .legend span::before { content:""; display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:4px; background:var(--c); vertical-align:-1px; }
-  .acc { font-size:12px; color:var(--mut); }
+  .acc { font-size:12.5px; color:var(--mut); }
   .live { display:inline-block; width:8px; height:8px; border-radius:50%; background:#2e9e4f; margin-right:6px; vertical-align:1px; }
   .live.off { background:var(--mut); }
+  table { width:100%; border-collapse:collapse; font-size:12.5px; margin-top:8px; font-variant-numeric:tabular-nums; }
+  th, td { border-bottom:1px solid var(--line); padding:4px 6px; text-align:right; }
+  th:first-child, td:first-child { text-align:left; }
+  .note { font-size:12px; color:var(--mut); margin-top:6px; }
 </style>
 </head>
 <body>
 <main>
-  <h1>기말 1바퀴 진행률</h1>
+  <h1>기말 공부 현황</h1>
   <div class="sub" id="upd">불러오는 중…</div>
   <div id="app"></div>
 </main>
 <script>
-var COL = { os: '#3b6fd8', algo: '#d6465f', cn: '#2e9e4f', psy: '#e09a40', phys: '#8a5cd0' };
+// 쌓는 순서는 색각 이상에서도 이웃끼리 구분되도록 검증한 순서(dataviz validator): 컴네·운체·컴알·물리·심리
+var STACK = ['cn', 'os', 'algo', 'phys', 'psy'];
+var NAME = { os: '운체', algo: '컴알', cn: '컴네', psy: '심리', phys: '물리' };
+var cv = function (c) { return 'var(--' + c + ')'; };
+var DAY = 86400e3;
+var UI = { metric: 'new', range: 14 };
 function pct(a, b) { return b ? Math.round(a / b * 1000) / 10 : 0; }
 function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 function bar(p, c, thin) { return '<div class="bar' + (thin ? ' thin' : '') + '"><i style="width:' + Math.min(100, p) + '%;background:' + c + '"></i>' + (thin ? '' : '<span class="half"></span>') + '</div>'; }
@@ -57,48 +85,160 @@ function ago(t) {
   var h = Math.round(m / 60); if (h < 24) return h + '시간 전'; return Math.round(h / 24) + '일 전';
 }
 function kst(t) { return new Date(t + 9 * 3600e3).toISOString().slice(0, 10); }
+function hm(min) { min = Math.round(min || 0); if (min < 60) return min + '<small>분</small>'; return Math.floor(min / 60) + '<small>시간</small> ' + (min % 60) + '<small>분</small>'; }
+function hmTxt(min) { min = Math.round(min || 0); return min < 60 ? min + '분' : Math.floor(min / 60) + '시간 ' + (min % 60) + '분'; }
+function sumv(o) { var s = 0; for (var k in o) s += o[k] || 0; return s; }
+function tile(k, v) { return '<div class="tile"><div class="k">' + k + '</div><div class="v">' + v + '</div></div>'; }
+function dday(date) { var a = Date.parse(date + 'T00:00:00+09:00'), b = Date.parse(kst(Date.now()) + 'T00:00:00+09:00'); return Math.round((a - b) / DAY); }
+function segBtn(group, val, label) { return '<button data-g="' + group + '" data-v="' + val + '" class="' + (UI[group] == val ? 'on' : '') + '">' + label + '</button>'; }
+
+var METRICS = {
+  'new': { label: '새 문항', unit: '개', stacked: true, get: function (D) { return D.new || {}; } },
+  review: { label: '복습', unit: '번', stacked: true, get: function (D) { return D.review || {}; } },
+  time: { label: '공부 시간', unit: '분', stacked: false, get: function (D) { return D.focusMin || 0; } },
+  ans: { label: '풀이 시간', unit: '분', stacked: true, get: function (D) { return D.ansMin || {}; } },
+  acc: { label: '정답률', unit: '%', stacked: false, pct: true, get: function (D) { return D.attempts ? Math.round(D.ok / D.attempts * 100) : null; } }
+};
+
+function chart(d) {
+  var M = METRICS[UI.metric], keys = [], now = Date.now();
+  var n = UI.range === 'all' ? Math.max(1, Math.round((now - Date.parse((d.totals.firstDay || kst(now)) + 'T00:00:00+09:00')) / DAY) + 1) : UI.range;
+  for (var i = n - 1; i >= 0; i--) keys.push(kst(now - i * DAY));
+  var vals = keys.map(function (k) {
+    var D = (d.daily || {})[k] || {}, v = M.get(D);
+    if (M.stacked) { var parts = STACK.map(function (c) { return { c: c, v: Math.round((v[c] || 0) * 10) / 10 }; }); return { k: k, parts: parts, total: Math.round(sumv(v)) }; }
+    return { k: k, total: v };
+  });
+  var mx = M.pct ? 100 : Math.max(1, Math.max.apply(null, vals.map(function (x) { return x.total || 0; })));
+  // 눈금: 1·2·5 단위로 4칸 안팎
+  var step = M.pct ? 25 : (function () { var r = mx / 4, p = Math.pow(10, Math.floor(Math.log10(r))); return [1, 2, 5, 10].map(function (m) { return m * p; }).find(function (s) { return s >= r; }); })();
+  mx = M.pct ? 100 : Math.ceil(mx / step) * step;
+  var W = 760, H = 220, L = 34, B = 22, T = 8, pw = W - L - 6, ph = H - B - T, bw = pw / keys.length, gap = Math.max(1.5, bw * 0.18);
+  var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + M.label + ' 날짜별 막대 그래프">';
+  for (var g = 0; g <= mx; g += step) { var y = T + ph - g / mx * ph; s += '<line x1="' + L + '" x2="' + (W - 6) + '" y1="' + y + '" y2="' + y + '" stroke="var(--grid)"/><text x="' + (L - 5) + '" y="' + (y + 4) + '" text-anchor="end">' + g + '</text>'; }
+  var every = Math.ceil(keys.length / 14);
+  vals.forEach(function (x, i) {
+    var x0 = L + i * bw + gap / 2, w = bw - gap, base = T + ph;
+    if (M.stacked) {
+      var y = base; x.parts.forEach(function (p, j) {
+        if (!p.v) return; var h = p.v / mx * ph, last = !x.parts.slice(j + 1).some(function (q) { return q.v; });
+        y -= h; s += '<rect x="' + x0 + '" y="' + (y + (last ? 0 : 1)) + '" width="' + w + '" height="' + Math.max(0, h - (last ? 0 : 2)) + '" rx="' + (last ? Math.min(4, w / 2) : 0) + '" fill="' + cv(p.c) + '"/>';
+      });
+    } else if (x.total != null) {
+      var h2 = x.total / mx * ph; s += '<rect x="' + x0 + '" y="' + (base - h2) + '" width="' + w + '" height="' + h2 + '" rx="' + Math.min(4, w / 2) + '" fill="var(--seq)"/>';
+    }
+    if (i % every === 0 || i === keys.length - 1) s += '<text x="' + (x0 + w / 2) + '" y="' + (H - 6) + '" text-anchor="middle">' + x.k.slice(5).replace('-', '/') + '</text>';
+    s += '<rect class="hit" data-i="' + i + '" x="' + (L + i * bw) + '" y="' + T + '" width="' + bw + '" height="' + ph + '" fill="transparent"/>';
+  });
+  s += '</svg>';
+  var legend = M.stacked ? '<div class="legend">' + STACK.filter(function (c) { return d.courses.some(function (x) { return x.id === c; }); }).map(function (c) { return '<span><i class="dot" style="--c:' + cv(c) + '"></i>' + NAME[c] + '</span>'; }).join('') + '</div>' : '';
+  var tbl = '<details><summary>표로 보기</summary><table><tr><th>날짜</th>' + (M.stacked ? STACK.map(function (c) { return '<th>' + NAME[c] + '</th>'; }).join('') : '') + '<th>합계</th></tr>' +
+    vals.slice().reverse().map(function (x) { return '<tr><td>' + x.k + '</td>' + (M.stacked ? x.parts.map(function (p) { return '<td>' + (p.v || '') + '</td>'; }).join('') : '') + '<td>' + (x.total == null ? '—' : x.total + (M.pct ? '%' : '')) + '</td></tr>'; }).join('') + '</table></details>';
+  return { html: '<div class="chart">' + s + '</div><div class="tip" id="tip">막대에 손가락이나 마우스를 올리면 그날 숫자가 보여요.</div>' + legend + tbl, vals: vals, M: M };
+}
+
 function render(d) {
+  var daily = d.daily || {}, tot = d.totals || {};
   var S = 0, T = 0; d.courses.forEach(function (c) { S += c.seen; T += c.total; });
-  var today = d.days[kst(Date.now())] || {}, todayN = 0; Object.keys(today).forEach(function (k) { todayN += today[k]; });
+  var today = daily[kst(Date.now())] || { new: {}, review: {} };
   var active = Date.now() - d.lastActive < 20 * 60000;
   document.getElementById('upd').innerHTML = '<span class="live' + (active ? '' : ' off') + '"></span>' +
     (active ? '지금 공부 중 · ' : '') + '마지막 학습 ' + ago(d.lastActive) + ' · 집계 ' + ago(d.generatedAt);
-  var h = '<div class="card"><div class="big"><b>' + pct(S, T) + '%</b><span class="sub">' + S + ' / ' + T + ' 문항 · 오늘 새로 ' + todayN + '개</span></div>' +
-    bar(pct(S, T), 'linear-gradient(90deg,#3b6fd8,#2e9e4f)') + '<div class="sub" style="margin-top:4px">점선 = 50%</div>';
-  // 최근 7일
-  var keys = [], now = Date.now();
-  for (var i = 6; i >= 0; i--) keys.push(kst(now - i * 86400e3));
-  var mx = 1; keys.forEach(function (k) { var s = 0, o = d.days[k] || {}; Object.keys(o).forEach(function (c) { s += o[c]; }); mx = Math.max(mx, s); });
-  h += '<div class="days">';
-  keys.forEach(function (k) {
-    var o = d.days[k] || {}, s = 0, st = '';
-    d.courses.forEach(function (c) { var v = o[c.id] || 0; s += v; if (v) st += '<div style="height:' + (v / mx * 80) + 'px;background:' + COL[c.id] + '"></div>'; });
-    h += '<div class="day"><span class="v">' + (s || '') + '</span><div class="stack">' + st + '</div>' + k.slice(5).replace('-', '/') + '</div>';
-  });
-  h += '</div><div class="legend">' + d.courses.map(function (c) { return '<span style="--c:' + COL[c.id] + '">' + esc(c.title.replace(' 기말', '')) + '</span>'; }).join('') + '</div></div>';
-  // 과목
+
+  // 1. 1바퀴 진행률 + 오늘
+  var h = '<div class="card"><h2>1바퀴 진행률</h2><div class="big"><b>' + pct(S, T) + '%</b><span class="sub">' + S + ' / ' + T + ' 문항</span></div>' +
+    bar(pct(S, T), 'linear-gradient(90deg,var(--os),var(--cn))') + '<div class="note">점선 = 50%</div>' +
+    '<div class="tiles">' +
+    tile('오늘 새 문항', sumv(today.new || {}) + '<small>개</small>') +
+    tile('오늘 복습', sumv(today.review || {}) + '<small>번</small>') +
+    tile('오늘 공부 시간', hm(today.focusMin)) +
+    tile('오늘 정답률', today.attempts ? Math.round(today.ok / today.attempts * 100) + '<small>%</small>' : '—') +
+    '</div></div>';
+
+  // 2. 누적
+  h += '<div class="card"><h2>누적</h2><div class="tiles">' +
+    tile('연속 학습', (tot.streak || 0) + '<small>일</small>') +
+    tile('공부한 날', (tot.studyDays || 0) + '<small>일</small>') +
+    tile('총 공부 시간', hm(tot.focusMin)) +
+    tile('총 풀이', (tot.attempts || 0).toLocaleString() + '<small>번</small>') +
+    tile('복습 풀이', (tot.reviews || 0).toLocaleString() + '<small>번</small>') +
+    tile('전체 정답률', tot.attempts ? Math.round(tot.ok / tot.attempts * 100) + '<small>%</small>' : '—') +
+    '</div><div class="note">공부 시간 = 앱을 켜고 실제로 공부한 시간(화면 꺼짐·다른 앱 제외). 복습 = 이미 본 문항을 다시 푼 것(레슨 안 재출제는 따로 ' + (tot.retries || 0) + '번).</div>';
+  var ex = d.exams || {};
+  h += '<div class="chips">' + STACK.filter(function (c) { return ex[c]; }).sort(function (a, b) { return ex[a] < ex[b] ? -1 : 1; }).map(function (c) {
+    var n = dday(ex[c]); return '<span class="chip"><i class="dot" style="--c:' + cv(c) + '"></i>' + NAME[c] + ' ' + (n > 0 ? 'D-' + n : n === 0 ? 'D-day' : '끝') + ' <span class="sub">' + ex[c].slice(5).replace('-', '/') + '</span></span>';
+  }).join('') + '</div></div>';
+
+  // 3. 날짜별 그래프
+  var C = chart(d);
+  h += '<div class="card"><h2>날짜별</h2><div class="ctrl"><div class="seg">' +
+    ['new', 'review', 'time', 'ans', 'acc'].map(function (m) { return segBtn('metric', m, METRICS[m].label); }).join('') + '</div><div class="seg">' +
+    segBtn('range', 7, '7일') + segBtn('range', 14, '14일') + segBtn('range', 'all', '전체') + '</div></div>' + C.html +
+    (UI.metric === 'ans' ? '<div class="note">풀이 시간 = 문항마다 답할 때까지 걸린 시간의 합(한 문항 3분까지만). 개념 카드·해설 읽는 시간은 빠져서 공부 시간보다 짧다.</div>' : '') + '</div>';
+
+  // 4. 시간대
+  var hrs = d.hours || [], hmx = Math.max(1, Math.max.apply(null, hrs));
+  h += '<div class="card"><h2>언제 공부하나 <span class="sub">최근 14일, 시간대별 풀이 수</span></h2><div class="hours">' +
+    hrs.map(function (v, i) { return '<div title="' + i + '시: ' + v + '번" style="opacity:' + (v ? 0.12 + 0.88 * v / hmx : 0.05) + '"></div>'; }).join('') +
+    '</div><div class="hlab">' + hrs.map(function (_, i) { return '<span>' + (i % 3 === 0 ? i : '') + '</span>'; }).join('') + '</div>' +
+    '<div class="note">진할수록 많이 푼 시간. 가장 많이 푼 때: ' + hrs.map(function (v, i) { return [v, i]; }).sort(function (a, b) { return b[0] - a[0]; }).slice(0, 3).filter(function (x) { return x[0]; }).map(function (x) { return x[1] + '시(' + x[0] + ')'; }).join(', ') + '</div></div>';
+
+  // 5. 복습 상태
+  h += '<div class="card"><h2>복습 상태 <span class="sub">본 문항의 기억 안정도(다음 복습까지 버틸 날)</span></h2>';
+  var SL = ['1일 미만', '1–3일', '3–7일', '7일 이상'], SO = [0.25, 0.5, 0.75, 1];
   d.courses.forEach(function (c) {
-    h += '<div class="card"><div class="row"><span class="t">' + esc(c.title) + '</span><span class="n">' + c.seen + '/' + c.total + ' · ' + pct(c.seen, c.total) + '%</span></div>' +
-      bar(pct(c.seen, c.total), COL[c.id]) +
-      '<div class="acc" style="margin-top:6px">첫 시도 정답률 ' + (c.tried ? Math.round(c.ok / c.tried * 100) + '%' : '—') + (today[c.id] ? ' · 오늘 새로 ' + today[c.id] + '개' : '') + '</div>' +
-      '<details><summary>단원 · 레슨별 보기</summary>';
+    if (!c.stab) return; var t = c.stab.reduce(function (a, b) { return a + b; }, 0); if (!t) return;
+    h += '<div class="row"><span class="t"><i class="dot" style="--c:' + cv(c.id) + '"></i> ' + NAME[c.id] + '</span><span class="n">복습할 때 됨 ' + c.due + ' · 7일 안 ' + c.due7 + '</span></div><div class="stack">' +
+      c.stab.map(function (v, i) { return v ? '<i title="' + SL[i] + ': ' + v + '개" style="width:' + (v / t * 100) + '%;background:var(--seq);opacity:' + SO[i] + '"></i>' : ''; }).join('') + '</div>';
+  });
+  h += '<div class="legend">' + SL.map(function (l, i) { return '<span><i class="dot" style="--c:var(--seq);opacity:' + SO[i] + '"></i>' + l + '</span>'; }).join('') + '</div>' +
+    '<div class="note">시험이 가까워 복습 간격을 "시험까지 남은 날의 절반"으로 자르기 때문에 대부분이 일주일 안에 다시 나온다.</div></div>';
+
+  // 6. 과목별
+  d.courses.forEach(function (c) {
+    var dn = ex[c.id] ? dday(ex[c.id]) : null;
+    h += '<div class="card"><div class="row"><span class="t"><i class="dot" style="--c:' + cv(c.id) + '"></i> ' + esc(c.title) + (dn != null ? ' <span class="sub">' + (dn > 0 ? 'D-' + dn : dn === 0 ? 'D-day' : '시험 끝') + '</span>' : '') + '</span><span class="n">' + c.seen + '/' + c.total + ' · ' + pct(c.seen, c.total) + '%</span></div>' +
+      bar(pct(c.seen, c.total), cv(c.id)) +
+      '<div class="tiles">' +
+      tile('첫 시도 정답률', c.tried ? Math.round(c.ok / c.tried * 100) + '<small>%</small>' : '—') +
+      tile('7일 복습 정답률', c.rev7 ? Math.round(c.revOk7 / c.rev7 * 100) + '<small>% (' + c.rev7 + ')</small>' : '—') +
+      tile('7일 풀이', (c.att7 || 0) + '<small>번</small>') +
+      tile('7일 풀이 시간', hm(c.ansMin7)) +
+      tile('오늘 새로', ((today.new || {})[c.id] || 0) + '<small>개</small>') +
+      '</div><details><summary>단원 · 레슨별 보기</summary>';
     c.units.forEach(function (u) {
-      h += '<div class="unit"><div class="row"><span class="t">' + esc(u.title) + '</span><span class="n">' + u.seen + '/' + u.total + (u.tried ? ' · 정답 ' + Math.round(u.ok / u.tried * 100) + '%' : '') + '</span></div>' + bar(pct(u.seen, u.total), COL[c.id], true) + '<div class="les">';
+      h += '<div class="unit"><div class="row"><span class="t">' + esc(u.title) + '</span><span class="n">' + u.seen + '/' + u.total + (u.tried ? ' · 정답 ' + Math.round(u.ok / u.tried * 100) + '%' : '') + '</span></div>' + bar(pct(u.seen, u.total), cv(c.id), true) + '<div class="les">';
       u.lessons.forEach(function (l) {
-        h += '<div class="row"><span class="t">' + esc(l.title) + '</span><span class="n">' + (l.seen >= l.total ? '✓ ' : '') + l.seen + '/' + l.total + (l.tried ? ' · ' + Math.round(l.ok / l.tried * 100) + '%' : '') + '</span></div>' + bar(pct(l.seen, l.total), COL[c.id] + '99', true);
+        h += '<div class="row"><span class="t">' + esc(l.title) + '</span><span class="n">' + (l.seen >= l.total ? '✓ ' : '') + l.seen + '/' + l.total + (l.tried ? ' · ' + Math.round(l.ok / l.tried * 100) + '%' : '') + '</span></div>' + bar(pct(l.seen, l.total), cv(c.id), true);
       });
       h += '</div></div>';
     });
     h += '</details></div>';
   });
   document.getElementById('app').innerHTML = h;
+
+  // 그래프 hover/tap → 그날 숫자
+  var tip = document.getElementById('tip');
+  document.querySelectorAll('.hit').forEach(function (r) {
+    var show = function () {
+      var x = C.vals[+r.getAttribute('data-i')], M = C.M;
+      if (M.stacked) tip.innerHTML = '<b>' + x.k + '</b> · ' + M.label + ' ' + x.total + M.unit + ' — ' + x.parts.filter(function (p) { return p.v; }).map(function (p) { return NAME[p.c] + ' ' + p.v; }).join(', ');
+      else tip.innerHTML = '<b>' + x.k + '</b> · ' + M.label + ' ' + (x.total == null ? '기록 없음' : (M.unit === '분' ? hmTxt(x.total) : x.total + M.unit));
+    };
+    r.addEventListener('mouseenter', show); r.addEventListener('click', show);
+  });
+  document.querySelectorAll('.seg button').forEach(function (b) {
+    b.addEventListener('click', function () { var g = b.getAttribute('data-g'), v = b.getAttribute('data-v'); UI[g] = isNaN(+v) ? v : +v; render(LAST); restore(); });
+  });
 }
-var open = {};
+var open = {}, LAST = null;
+function remember() { document.querySelectorAll('details').forEach(function (x, i) { open[i] = x.open; }); }
+function restore() { document.querySelectorAll('details').forEach(function (x, i) { if (open[i]) x.open = true; }); }
 function load() {
-  document.querySelectorAll('details').forEach(function (x, i) { open[i] = x.open; });
+  remember();
   fetch('progress.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (d) {
-    render(d);
-    document.querySelectorAll('details').forEach(function (x, i) { if (open[i]) x.open = true; });
+    if (!d.daily) { d.daily = {}; Object.keys(d.days || {}).forEach(function (k) { d.daily[k] = { new: d.days[k], review: {}, attempts: 0, ok: 0 }; }); d.totals = d.totals || {}; d.hours = d.hours || []; }
+    LAST = d; render(d); restore();
   }).catch(function () { document.getElementById('upd').textContent = '불러오기 실패 — 잠시 후 다시'; });
 }
 load(); setInterval(load, 60000);
